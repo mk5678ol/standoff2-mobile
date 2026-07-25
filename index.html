@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#000000">
@@ -239,6 +239,62 @@
             font-family: 'Courier New', monospace;
             font-size: 12px;
             z-index: 100;
+        }
+
+        /* Responsive Controls for Portrait */
+        @media (orientation: portrait) {
+            #mobileControls {
+                height: 180px;
+            }
+
+            #leftJoystick {
+                width: 100px;
+                height: 100px;
+            }
+
+            #shootBtn {
+                width: 80px;
+                height: 80px;
+                font-size: 10px;
+            }
+
+            #reloadBtn {
+                bottom: 130px;
+                width: 50px;
+                height: 50px;
+                font-size: 10px;
+            }
+
+            #hud {
+                font-size: 14px;
+                top: 10px;
+                left: 10px;
+            }
+
+            #hud div {
+                margin: 5px 0;
+            }
+        }
+
+        /* Responsive Controls for Landscape */
+        @media (orientation: landscape) {
+            #mobileControls {
+                height: 120px;
+            }
+
+            #leftJoystick {
+                width: 120px;
+                height: 120px;
+            }
+
+            #shootBtn {
+                width: 100px;
+                height: 100px;
+            }
+
+            #reloadBtn {
+                bottom: 140px;
+            }
         }
     </style>
 </head>
