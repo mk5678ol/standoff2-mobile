@@ -15,6 +15,7 @@
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
+            touch-action: none;
         }
 
         html, body {
@@ -38,18 +39,19 @@
         /* HUD */
         #hud {
             position: fixed;
-            top: 20px;
-            left: 20px;
+            top: 10px;
+            left: 10px;
             color: #00ff00;
             font-family: 'Courier New', monospace;
             z-index: 100;
-            font-size: 16px;
+            font-size: 14px;
             text-shadow: 0 0 10px #00ff00;
             pointer-events: none;
+            line-height: 1.4;
         }
 
         #hud div {
-            margin: 8px 0;
+            margin: 3px 0;
         }
 
         /* Crosshair */
@@ -94,6 +96,7 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
+            box-shadow: 0 0 5px #00ff00;
         }
 
         /* Mobile Controls */
@@ -102,29 +105,30 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 150px;
+            height: 140px;
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            padding: 20px;
+            padding: 15px;
             z-index: 99;
             pointer-events: none;
         }
 
         /* Left Joystick */
         #leftJoystick {
-            width: 120px;
-            height: 120px;
+            width: 100px;
+            height: 100px;
             background: rgba(0, 255, 0, 0.1);
             border: 2px solid #00ff00;
             border-radius: 50%;
             position: relative;
             pointer-events: auto;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
         }
 
         #leftJoystickKnob {
-            width: 50px;
-            height: 50px;
+            width: 40px;
+            height: 40px;
             background: #00ff00;
             border-radius: 50%;
             position: absolute;
@@ -136,12 +140,12 @@
 
         /* Right Shoot Button */
         #shootBtn {
-            width: 100px;
-            height: 100px;
-            background: rgba(255, 0, 0, 0.3);
-            border: 3px solid #ff0000;
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 0, 0, 0.25);
+            border: 2px solid #ff0000;
             border-radius: 50%;
-            font-size: 12px;
+            font-size: 11px;
             color: #ff0000;
             font-weight: bold;
             display: flex;
@@ -149,23 +153,27 @@
             justify-content: center;
             pointer-events: auto;
             cursor: pointer;
-            active: {
-                background: rgba(255, 0, 0, 0.6);
-            }
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.2);
+            transition: all 0.1s ease;
+        }
+
+        #shootBtn:active {
+            background: rgba(255, 0, 0, 0.5);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
         }
 
         /* Reload Button */
         #reloadBtn {
             position: fixed;
-            bottom: 170px;
-            right: 20px;
-            width: 60px;
-            height: 60px;
-            background: rgba(100, 100, 255, 0.3);
+            bottom: 130px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            background: rgba(100, 100, 255, 0.2);
             border: 2px solid #6464ff;
             border-radius: 8px;
             color: #6464ff;
-            font-size: 12px;
+            font-size: 10px;
             pointer-events: auto;
             cursor: pointer;
             z-index: 99;
@@ -173,26 +181,40 @@
             align-items: center;
             justify-content: center;
             font-weight: bold;
+            box-shadow: 0 0 8px rgba(100, 100, 255, 0.2);
+            transition: all 0.1s ease;
+        }
+
+        #reloadBtn:active {
+            background: rgba(100, 100, 255, 0.4);
+            box-shadow: 0 0 15px rgba(100, 100, 255, 0.4);
         }
 
         /* Pause Button */
         #pauseBtn {
             position: fixed;
-            top: 20px;
-            right: 20px;
-            width: 50px;
-            height: 50px;
-            background: rgba(255, 255, 0, 0.3);
+            top: 10px;
+            right: 15px;
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 0, 0.2);
             border: 2px solid #ffff00;
             border-radius: 50%;
             color: #ffff00;
-            font-size: 20px;
+            font-size: 18px;
             pointer-events: auto;
             cursor: pointer;
             z-index: 102;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: 0 0 8px rgba(255, 255, 0, 0.2);
+            transition: all 0.1s ease;
+        }
+
+        #pauseBtn:active {
+            background: rgba(255, 255, 0, 0.4);
+            box-shadow: 0 0 15px rgba(255, 255, 0, 0.4);
         }
 
         /* Pause Menu */
@@ -202,7 +224,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.95);
             display: none;
             flex-direction: column;
             align-items: center;
@@ -221,9 +243,10 @@
             background: rgba(0, 255, 0, 0.2);
             border: 2px solid #00ff00;
             color: #00ff00;
-            font-size: 18px;
+            font-size: 16px;
             border-radius: 8px;
             cursor: pointer;
+            transition: all 0.2s ease;
         }
 
         .pause-menu-item:active {
@@ -233,67 +256,72 @@
         /* FPS Counter */
         #fpsCounter {
             position: fixed;
-            top: 20px;
-            right: 20px;
+            top: 60px;
+            right: 15px;
             color: #00ff00;
             font-family: 'Courier New', monospace;
-            font-size: 12px;
+            font-size: 11px;
             z-index: 100;
+            text-shadow: 0 0 5px #00ff00;
         }
 
-        /* Responsive Controls for Portrait */
-        @media (orientation: portrait) {
+        /* Responsive Controls */
+        @media (orientation: portrait) and (max-height: 800px) {
             #mobileControls {
-                height: 180px;
+                height: 120px;
+                padding: 10px;
             }
 
             #leftJoystick {
-                width: 100px;
-                height: 100px;
+                width: 85px;
+                height: 85px;
             }
 
             #shootBtn {
-                width: 80px;
-                height: 80px;
+                width: 75px;
+                height: 75px;
                 font-size: 10px;
             }
 
             #reloadBtn {
-                bottom: 130px;
-                width: 50px;
-                height: 50px;
-                font-size: 10px;
+                bottom: 110px;
+                width: 45px;
+                height: 45px;
+                font-size: 9px;
             }
 
             #hud {
-                font-size: 14px;
-                top: 10px;
-                left: 10px;
+                font-size: 12px;
             }
 
-            #hud div {
-                margin: 5px 0;
+            #pauseBtn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
             }
         }
 
-        /* Responsive Controls for Landscape */
         @media (orientation: landscape) {
             #mobileControls {
-                height: 120px;
+                height: 110px;
             }
 
             #leftJoystick {
-                width: 120px;
-                height: 120px;
-            }
-
-            #shootBtn {
                 width: 100px;
                 height: 100px;
             }
 
+            #shootBtn {
+                width: 90px;
+                height: 90px;
+            }
+
             #reloadBtn {
-                bottom: 140px;
+                bottom: 120px;
+            }
+
+            #hud {
+                font-size: 13px;
             }
         }
     </style>
@@ -303,11 +331,10 @@
 
     <!-- HUD -->
     <div id="hud">
-        <div>❤️ HP: <span id="health">100</span>/<span id="maxHealth">100</span></div>
-        <div>🔫 Ammo: <span id="ammo">12</span></div>
-        <div>📦 Reserve: <span id="reserve">120</span></div>
-        <div>💀 Kills: <span id="kills">0</span></div>
-        <div>⭐ Score: <span id="score">0</span></div>
+        <div>❤️ <span id="health">100</span>/<span id="maxHealth">100</span></div>
+        <div>🔫 <span id="ammo">12</span>|<span id="reserve">120</span></div>
+        <div>💀 <span id="kills">0</span></div>
+        <div>⭐ <span id="score">0</span></div>
     </div>
 
     <!-- Crosshair -->
@@ -325,7 +352,7 @@
 
     <!-- Pause Menu -->
     <div id="pauseMenu">
-        <h1 style="color: #00ff00; margin-bottom: 30px; font-size: 32px;">PAUSED</h1>
+        <h1 style="color: #00ff00; margin-bottom: 30px; font-size: 28px;">PAUSED</h1>
         <div class="pause-menu-item" onclick="resumeGame()">Resume</div>
         <div class="pause-menu-item" onclick="restartGame()">Restart</div>
     </div>
@@ -338,7 +365,7 @@
         </div>
 
         <!-- Right Shoot Button -->
-        <button id="shootBtn">SHOOT</button>
+        <button id="shootBtn">FIRE</button>
     </div>
 
     <!-- Reload Button -->

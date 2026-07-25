@@ -16,81 +16,93 @@ const gameState = {
     }
 };
 
-// ===== THREE.JS SETUP =====
+// ===== THREE.JS SETUP - UPGRADED GRAPHICS =====
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0a0a0a);
-scene.fog = new THREE.Fog(0x0a0a0a, 100, 300);
+scene.background = new THREE.Color(0x0a0a1a);
+scene.fog = new THREE.Fog(0x0a0a1a, 80, 250);
 
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 camera.position.set(0, 1.6, 0);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, precision: 'highp' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowShadowMap;
+renderer.shadowMap.resolution = 2048;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.getElementById('gameContainer').appendChild(renderer.domElement);
 
-// ===== LIGHTING =====
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+// ===== ADVANCED LIGHTING =====
+const ambientLight = new THREE.AmbientLight(0x8899ff, 0.4);
 scene.add(ambientLight);
 
-const directionalLight = new THREE.DirectionalLight(0xffffff, 0.7);
-directionalLight.position.set(50, 50, 50);
+const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+directionalLight.position.set(100, 80, 60);
 directionalLight.castShadow = true;
-directionalLight.shadow.camera.left = -150;
-directionalLight.shadow.camera.right = 150;
-directionalLight.shadow.camera.top = 150;
-directionalLight.shadow.camera.bottom = -150;
-directionalLight.shadow.mapSize.width = 2048;
-directionalLight.shadow.mapSize.height = 2048;
-directionalLight.shadow.bias = -0.0001;
+directionalLight.shadow.camera.left = -200;
+directionalLight.shadow.camera.right = 200;
+directionalLight.shadow.camera.top = 200;
+directionalLight.shadow.camera.bottom = -200;
+directionalLight.shadow.mapSize.width = 4096;
+directionalLight.shadow.mapSize.height = 4096;
+directionalLight.shadow.bias = -0.0005;
 scene.add(directionalLight);
 
-// ===== MAP CREATION =====
+// Point lights for atmosphere
+const pointLight1 = new THREE.PointLight(0xff0000, 0.3, 100);
+pointLight1.position.set(50, 30, -50);
+scene.add(pointLight1);
+
+const pointLight2 = new THREE.PointLight(0x00ff00, 0.3, 100);
+pointLight2.position.set(-50, 30, 50);
+scene.add(pointLight2);
+
+// ===== MAP CREATION WITH ENHANCED GRAPHICS =====
 function createMap() {
-    // Ground
+    // Ground with texture
     const groundGeometry = new THREE.PlaneGeometry(300, 300);
-    const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
+    const groundMaterial = new THREE.MeshStandardMaterial({
+        color: 0x1a2a3a,
+        roughness: 0.7,
+        metalness: 0.1,
+        envMapIntensity: 0.5
+    });
     const ground = new THREE.Mesh(groundGeometry, groundMaterial);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     ground.userData.type = 'ground';
     scene.add(ground);
 
-    // Outer Walls
-    const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.9 });
+    // Outer Walls with better materials
+    const wallMaterial = new THREE.MeshStandardMaterial({
+        color: 0x2a3a4a,
+        roughness: 0.8,
+        metalness: 0.2
+    });
     
-    // Wall 1 (Front)
-    const wall1 = new THREE.Mesh(new THREE.BoxGeometry(300, 15, 2), wallMaterial);
-    wall1.position.set(0, 7.5, -150);
-    wall1.castShadow = true;
-    wall1.receiveShadow = true;
-    scene.add(wall1);
+    // Walls
+    const walls = [
+        { pos: [0, 7.5, -150], size: [300, 15, 2] },
+        { pos: [-150, 7.5, 0], size: [2, 15, 300] },
+        { pos: [150, 7.5, 0], size: [2, 15, 300] },
+        { pos: [0, 7.5, 150], size: [300, 15, 2] }
+    ];
 
-    // Wall 2 (Left)
-    const wall2 = new THREE.Mesh(new THREE.BoxGeometry(2, 15, 300), wallMaterial);
-    wall2.position.set(-150, 7.5, 0);
-    wall2.castShadow = true;
-    wall2.receiveShadow = true;
-    scene.add(wall2);
+    walls.forEach(wall => {
+        const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(...wall.size), wallMaterial);
+        wallMesh.position.set(...wall.pos);
+        wallMesh.castShadow = true;
+        wallMesh.receiveShadow = true;
+        scene.add(wallMesh);
+    });
 
-    // Wall 3 (Right)
-    const wall3 = new THREE.Mesh(new THREE.BoxGeometry(2, 15, 300), wallMaterial);
-    wall3.position.set(150, 7.5, 0);
-    wall3.castShadow = true;
-    wall3.receiveShadow = true;
-    scene.add(wall3);
-
-    // Wall 4 (Back)
-    const wall4 = new THREE.Mesh(new THREE.BoxGeometry(300, 15, 2), wallMaterial);
-    wall4.position.set(0, 7.5, 150);
-    wall4.castShadow = true;
-    wall4.receiveShadow = true;
-    scene.add(wall4);
-
-    // Pillars
-    const pillarMaterial = new THREE.MeshStandardMaterial({ color: 0x2a2a2a });
+    // Enhanced Pillars
+    const pillarMaterial = new THREE.MeshStandardMaterial({
+        color: 0x1a1a2a,
+        roughness: 0.6,
+        metalness: 0.3
+    });
     for (let i = -80; i <= 80; i += 40) {
         for (let j = -80; j <= 80; j += 40) {
             const pillar = new THREE.Mesh(new THREE.BoxGeometry(10, 20, 10), pillarMaterial);
@@ -101,19 +113,26 @@ function createMap() {
         }
     }
 
-    // Platforms
-    const platformMaterial = new THREE.MeshStandardMaterial({ color: 0x404040 });
-    const platform1 = new THREE.Mesh(new THREE.BoxGeometry(40, 2, 40), platformMaterial);
-    platform1.position.set(-60, 5, -60);
-    platform1.castShadow = true;
-    platform1.receiveShadow = true;
-    scene.add(platform1);
+    // Platforms with glow
+    const platformMaterial = new THREE.MeshStandardMaterial({
+        color: 0x3a4a5a,
+        roughness: 0.5,
+        metalness: 0.4
+    });
+    const platforms = [
+        [-60, 5, -60],
+        [60, 5, 60],
+        [-60, 5, 60],
+        [60, 5, -60]
+    ];
 
-    const platform2 = new THREE.Mesh(new THREE.BoxGeometry(40, 2, 40), platformMaterial);
-    platform2.position.set(60, 5, 60);
-    platform2.castShadow = true;
-    platform2.receiveShadow = true;
-    scene.add(platform2);
+    platforms.forEach(pos => {
+        const platform = new THREE.Mesh(new THREE.BoxGeometry(40, 2, 40), platformMaterial);
+        platform.position.set(...pos);
+        platform.castShadow = true;
+        platform.receiveShadow = true;
+        scene.add(platform);
+    });
 }
 
 // ===== PLAYER CONTROL =====
@@ -126,7 +145,8 @@ const playerState = {
     yaw: 0,
     pitch: 0,
     isShooting: false,
-    lastShotTime: 0
+    lastShotTime: 0,
+    touchCount: 0
 };
 
 // Keyboard controls
@@ -137,9 +157,40 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
 
-// Mobile joystick
+// ===== MULTI-TOUCH SUPPORT =====
+let activeTouches = new Map();
+
+function getTouchData(touch) {
+    return {
+        x: touch.clientX,
+        y: touch.clientY,
+        id: touch.identifier
+    };
+}
+
+document.addEventListener('touchstart', (e) => {
+    for (let touch of e.touches) {
+        activeTouches.set(touch.identifier, getTouchData(touch));
+    }
+    handleTouchInput();
+}, { passive: true });
+
+document.addEventListener('touchmove', (e) => {
+    for (let touch of e.touches) {
+        activeTouches.set(touch.identifier, getTouchData(touch));
+    }
+    handleTouchInput();
+}, { passive: true });
+
+document.addEventListener('touchend', (e) => {
+    for (let touch of e.changedTouches) {
+        activeTouches.delete(touch.identifier);
+    }
+    handleTouchInput();
+}, { passive: true });
+
+// ===== JOYSTICK HANDLING =====
 let joystickActive = false;
-let joystickStart = { x: 0, y: 0 };
 let joystickCurrent = { x: 0, y: 0 };
 
 const leftJoystick = document.getElementById('leftJoystick');
@@ -147,13 +198,10 @@ const leftJoystickKnob = document.getElementById('leftJoystickKnob');
 
 leftJoystick.addEventListener('touchstart', (e) => {
     joystickActive = true;
-    const touch = e.touches[0];
-    const rect = leftJoystick.getBoundingClientRect();
-    joystickStart.x = touch.clientX - rect.left - rect.width / 2;
-    joystickStart.y = touch.clientY - rect.top - rect.height / 2;
-});
+    e.preventDefault();
+}, { passive: false });
 
-document.addEventListener('touchmove', (e) => {
+leftJoystick.addEventListener('touchmove', (e) => {
     if (!joystickActive) return;
     const touch = e.touches[0];
     const rect = leftJoystick.getBoundingClientRect();
@@ -161,7 +209,7 @@ document.addEventListener('touchmove', (e) => {
     joystickCurrent.y = touch.clientY - rect.top - rect.height / 2;
 
     const distance = Math.sqrt(joystickCurrent.x ** 2 + joystickCurrent.y ** 2);
-    const maxDistance = 50;
+    const maxDistance = 40;
     if (distance > maxDistance) {
         const angle = Math.atan2(joystickCurrent.y, joystickCurrent.x);
         joystickCurrent.x = Math.cos(angle) * maxDistance;
@@ -169,52 +217,57 @@ document.addEventListener('touchmove', (e) => {
     }
 
     leftJoystickKnob.style.transform = `translate(calc(-50% + ${joystickCurrent.x}px), calc(-50% + ${joystickCurrent.y}px))`;
-}, { passive: true });
+    e.preventDefault();
+}, { passive: false });
 
-document.addEventListener('touchend', () => {
+leftJoystick.addEventListener('touchend', (e) => {
     joystickActive = false;
     joystickCurrent = { x: 0, y: 0 };
     leftJoystickKnob.style.transform = 'translate(-50%, -50%)';
-});
+    e.preventDefault();
+}, { passive: false });
 
-// Mouse look for desktop
-let lastMouseX = 0;
-let lastMouseY = 0;
-let isMouseMoving = false;
+// ===== HANDLE MULTI-TOUCH INPUT =====
+function handleTouchInput() {
+    const touches = Array.from(activeTouches.values());
+    playerState.touchCount = touches.length;
 
-document.addEventListener('mousemove', (e) => {
-    if (isMouseMoving && !gameState.isPaused) {
-        const deltaX = e.clientX - lastMouseX;
-        const deltaY = e.clientY - lastMouseY;
-        playerState.yaw -= deltaX * 0.008;
-        playerState.pitch -= deltaY * 0.008;
+    // Separate left and right touches
+    const leftTouches = touches.filter(t => t.x < window.innerWidth / 3);
+    const rightTouches = touches.filter(t => t.x > (window.innerWidth * 2) / 3);
+    const centerTouches = touches.filter(t => t.x >= window.innerWidth / 3 && t.x <= (window.innerWidth * 2) / 3);
+
+    // Right side - shooting
+    if (rightTouches.length > 0) {
+        playerState.isShooting = true;
+    }
+
+    // Center - look around
+    if (centerTouches.length > 0 && !gameState.isPaused) {
+        const centerTouch = centerTouches[0];
+        playerState.pitch -= (centerTouch.y - (window.innerHeight / 2)) * 0.001;
+        playerState.yaw -= (centerTouch.x - (window.innerWidth / 2)) * 0.001;
         playerState.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, playerState.pitch));
     }
-    lastMouseX = e.clientX;
-    lastMouseY = e.clientY;
-});
+}
 
-document.addEventListener('mousedown', () => {
-    isMouseMoving = true;
-    document.body.requestPointerLock = document.body.requestPointerLock || document.body.mozRequestPointerLock;
-    document.body.requestPointerLock();
-});
+document.addEventListener('touchend', () => {
+    if (activeTouches.size === 0) {
+        playerState.isShooting = false;
+    }
+}, { passive: true });
 
-document.addEventListener('mouseup', () => {
-    isMouseMoving = false;
-});
-
-// ===== TOUCH CONTROLS =====
+// ===== SHOOT BUTTON =====
 const shootBtn = document.getElementById('shootBtn');
 shootBtn.addEventListener('touchstart', (e) => {
     e.preventDefault();
     playerState.isShooting = true;
-});
+}, { passive: false });
 
 shootBtn.addEventListener('touchend', (e) => {
     e.preventDefault();
     playerState.isShooting = false;
-});
+}, { passive: false });
 
 shootBtn.addEventListener('mousedown', () => {
     playerState.isShooting = true;
@@ -227,10 +280,18 @@ shootBtn.addEventListener('mouseup', () => {
 // Reload button
 const reloadBtn = document.getElementById('reloadBtn');
 reloadBtn.addEventListener('click', reload);
+reloadBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    reload();
+}, { passive: false });
 
 // Pause button
 const pauseBtn = document.getElementById('pauseBtn');
 pauseBtn.addEventListener('click', togglePause);
+pauseBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    togglePause();
+}, { passive: false });
 
 function togglePause() {
     gameState.isPaused = !gameState.isPaused;
@@ -249,7 +310,7 @@ function restartGame() {
 window.resumeGame = resumeGame;
 window.restartGame = restartGame;
 
-// ===== ENEMY CLASS =====
+// ===== ENEMY CLASS WITH BETTER VISUALS =====
 class Enemy {
     constructor(x, z) {
         this.health = 50;
@@ -257,21 +318,31 @@ class Enemy {
         this.position = new THREE.Vector3(x, 1.8, z);
         this.velocity = new THREE.Vector3(0, 0, 0);
         this.speed = 0.08;
-        this.lastAttackTime = 0;
-        this.attackCooldown = 1000;
         this.isAlive = true;
 
         // Body
         const bodyGeometry = new THREE.BoxGeometry(0.6, 1.8, 0.6);
-        const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0xcc0000 });
+        const bodyMaterial = new THREE.MeshStandardMaterial({
+            color: 0xcc0000,
+            roughness: 0.6,
+            metalness: 0.2,
+            emissive: 0x330000,
+            emissiveIntensity: 0.3
+        });
         this.mesh = new THREE.Mesh(bodyGeometry, bodyMaterial);
         this.mesh.castShadow = true;
         this.mesh.receiveShadow = true;
         this.mesh.position.copy(this.position);
 
-        // Head
-        const headGeometry = new THREE.SphereGeometry(0.35, 8, 8);
-        const headMaterial = new THREE.MeshStandardMaterial({ color: 0xff6666 });
+        // Head with glow
+        const headGeometry = new THREE.SphereGeometry(0.35, 16, 16);
+        const headMaterial = new THREE.MeshStandardMaterial({
+            color: 0xff6666,
+            roughness: 0.5,
+            metalness: 0.3,
+            emissive: 0xff3333,
+            emissiveIntensity: 0.2
+        });
         this.head = new THREE.Mesh(headGeometry, headMaterial);
         this.head.castShadow = true;
         this.head.receiveShadow = true;
@@ -291,7 +362,7 @@ class Enemy {
     update() {
         if (!this.isAlive) return;
 
-        // AI behavior - follow player
+        // AI - follow player
         const direction = playerState.position.clone().sub(this.position);
         const distance = direction.length();
 
@@ -336,7 +407,7 @@ class Enemy {
 
 // ===== ENEMY MANAGER =====
 const enemies = [];
-const maxEnemies = 5;
+const maxEnemies = 6;
 let spawnCounter = 0;
 
 function spawnEnemy() {
@@ -347,7 +418,6 @@ function spawnEnemy() {
     const x = Math.cos(angle) * distance;
     const z = Math.sin(angle) * distance;
 
-    // Keep enemy within map bounds
     const boundX = Math.max(-140, Math.min(140, x));
     const boundZ = Math.max(-140, Math.min(140, z));
 
@@ -375,7 +445,6 @@ function shoot() {
     for (let i = 0; i < intersects.length; i++) {
         const object = intersects[i].object;
         
-        // Check if hit is an enemy
         for (let j = 0; j < enemies.length; j++) {
             if (enemies[j].mesh === object || enemies[j].mesh.children.includes(object)) {
                 const damage = gameState.weapons[gameState.currentWeapon].damage;
@@ -435,7 +504,7 @@ function animate() {
         return;
     }
 
-    // Player movement with joystick or keyboard
+    // Player movement
     const forward = new THREE.Vector3(Math.sin(playerState.yaw), 0, Math.cos(playerState.yaw));
     const right = new THREE.Vector3(Math.cos(playerState.yaw), 0, -Math.sin(playerState.yaw));
 
@@ -447,7 +516,7 @@ function animate() {
 
     // Joystick input (mobile)
     if (joystickActive || (joystickCurrent.x !== 0 || joystickCurrent.y !== 0)) {
-        const magnitude = Math.sqrt(joystickCurrent.x ** 2 + joystickCurrent.y ** 2) / 50;
+        const magnitude = Math.sqrt(joystickCurrent.x ** 2 + joystickCurrent.y ** 2) / 40;
         const joystickAngle = Math.atan2(joystickCurrent.y, joystickCurrent.x);
         const adjustedAngle = joystickAngle - playerState.yaw;
         
@@ -486,7 +555,7 @@ function animate() {
     camera.rotation.x = playerState.pitch;
 
     // Shooting
-    if (playerState.isShooting || keys['click']) {
+    if (playerState.isShooting) {
         shoot();
     }
 
@@ -503,12 +572,12 @@ function animate() {
 
     // Spawn new enemies
     spawnCounter++;
-    if (spawnCounter > 120) {
+    if (spawnCounter > 100) {
         spawnEnemy();
         spawnCounter = 0;
     }
 
-    // Keep at least 3 enemies
+    // Keep minimum enemies
     while (enemies.length < 3) {
         spawnEnemy();
     }
@@ -539,13 +608,12 @@ document.addEventListener('touchend', function(event) {
 }, false);
 
 // ===== INITIALIZE GAME =====
-console.log('Initializing Standoff 2 Mobile Game...');
+console.log('Initializing Standoff 2 Mobile - Enhanced Graphics Edition');
 createMap();
 
-// Spawn initial enemies
-for (let i = 0; i < 3; i++) {
+for (let i = 0; i < 4; i++) {
     spawnEnemy();
 }
 
 animate();
-console.log('Game started!');
+console.log('Game started with enhanced graphics!');
