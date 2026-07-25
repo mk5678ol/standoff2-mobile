@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Clock - Multiple Time Zones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 12px 20px;
+            font-size: 1em;
+            border: none;
+            border-radius: 25px;
+            outline: none;
+            background: white;
+            color: #333;
+            min-width: 300px;
+        }
+
+        .search-box::placeholder {
+            color: #999;
+        }
+
+        .add-btn {
+            padding: 12px 30px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .view-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .view-btn {
+            background: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .clocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .clock-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .clock-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .clock-card.digital-view .analog-clock {
+            display: none;
+        }
+
+        .clock-card.analog-view .digital-clock {
+            display: none;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+
+        .city-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .timezone-info {
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Digital Clock */
+        .digital-clock {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 3em;
+            font-weight: bold;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+            letter-spacing: 3px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .digital-time {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .time-digit {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .time-digit:nth-child(3),
+        .time-digit:nth-child(6) {
+            animation: none;
+        }
+
+        /* Analog Clock */
+        .analog-clock {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 20px;
+            position: relative;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15) inset, 0 0 0 8px white;
+            border: 3px solid #667eea;
+        }
+
+        .clock-face {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .clock-center {
+            width: 14px;
+            height: 14px;
+            background: #667eea;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+        }
+
+        .hand {
+            position: absolute;
+            background: #333;
+            transform-origin: bottom center;
+            left: 50%;
+            bottom: 50%;
+            border-radius: 2px;
+        }
+
+        .hour-hand {
+            width: 5px;
+            height: 60px;
+            margin-left: -2.5px;
+            background: #333;
+            opacity: 0.9;
+        }
+
+        .minute-hand {
+            width: 4px;
+            height: 85px;
+            margin-left: -2px;
+            background: #667eea;
+            opacity: 0.85;
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 90px;
+            margin-left: -1px;
+            background: #e74c3c;
+            opacity: 0.7;
+        }
+
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .number span {
+            display: inline-block;
+            position: absolute;
+            left: 50%;
+            width: 25px;
+            transform: translateX(-50%);
+        }
+
+        .date-info {
+            text-align: center;
+            font-size: 0.95em;
+            color: #666;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+        }
+
+        .timezone-select {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 10px;
+        }
+
+        .timezone-btn {
+            background: white;
+            border: 2px solid #667eea;
+            padding: 8px 14px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .timezone-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .timezone-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .no-clocks {
+            text-align: center;
+            color: white;
+            padding: 60px 20px;
+            font-size: 1.2em;
+        }
+
+        .no-clocks p {
+            margin-bottom: 20px;
+        }
+
+        .quick-add {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .quick-add-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .quick-add-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+
+            .clocks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .digital-clock {
+                font-size: 2em;
+            }
+
+            .analog-clock {
+                width: 180px;
+                height: 180px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+        }
+
+        .loading-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 World Clock</h1>
+            <p>Real-time clocks across different time zones</p>
+        </div>
+
+        <div class="controls">
+            <input 
+                type="text" 
+                class="search-box" 
+                id="searchInput" 
+                placeholder="🔍 Search timezone (e.g., America/New_York, Asia/Tokyo, Europe/London)..."
+            >
+            <button class="add-btn" onclick="addClockFromSearch()">+ Add Clock</button>
+        </div>
+
+        <div class="view-toggle">
+            <button class="view-btn active" onclick="setView('both')">Both</button>
+            <button class="view-btn" onclick="setView('digital')">Digital Only</button>
+            <button class="view-btn" onclick="setView('analog')">Analog Only</button>
+        </div>
+
+        <div class="timezone-select" id="quickTimezones"></div>
+
+        <div class="clocks-grid" id="clocksContainer">
+            <!-- Clocks will be added here -->
+        </div>
+
+        <div class="no-clocks" id="noClocks" style="display: none;">
+            <p>📌 No clocks added yet</p>
+            <p>Search for a timezone and click "Add Clock" to get started</p>
+            <div class="quick-add">
+                <button class="quick-add-btn" onclick="quickAddClock('America/New_York')">New York</button>
+                <button class="quick-add-btn" onclick="quickAddClock('Europe/London')">London</button>
+                <button class="quick-add-btn" onclick="quickAddClock('Asia/Tokyo')">Tokyo</button>
+                <button class="quick-add-btn" onclick="quickAddClock('Australia/Sydney')">Sydney</button>
+                <button class="quick-add-btn" onclick="quickAddClock('Asia/Dubai')">Dubai</button>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>💡 Click timezone buttons to quickly add clocks | Click × to remove</p>
+        </div>
+    </div>
+
+    <script src="clock.js"></script>
+</body>
+</html>
