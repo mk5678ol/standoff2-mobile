@@ -157,7 +157,12 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
 
-// ===== MULTI-TOUCH SUPPORT =====
+// ===== MOUSE LOOK FOR WEB (NO POINTER LOCK NEEDED) =====
+let lastMouseX = 0;
+let lastMouseY = 0;
+
+document.addEventListener('mousemove', (e) => {
+    if (!gameState.isPaused) {\n        const deltaX = e.movementX || (e.clientX - lastMouseX);\n        const deltaY = e.movementY || (e.clientY - lastMouseY);\n        \n        playerState.yaw -= deltaX * 0.008;\n        playerState.pitch -= deltaY * 0.008;\n        playerState.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, playerState.pitch));\n    }\n    lastMouseX = e.clientX;\n    lastMouseY = e.clientY;\n});\n\n// ===== MULTI-TOUCH SUPPORT =====
 let activeTouches = new Map();
 
 function getTouchData(touch) {
